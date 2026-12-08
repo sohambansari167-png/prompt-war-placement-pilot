@@ -17,8 +17,9 @@ const benefits = [
   { icon: MessageSquareText, title: "Practice with purpose", text: "Build confidence through structured preparation and reflection." },
 ];
 
-export function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+export function LandingPage({ hasProfile = false }: { hasProfile?: boolean }) {
   const year = new Date().getFullYear();
+  const startHref = hasProfile ? "#/dashboard" : "#/onboarding";
 
   return (
     <div className="landing-page">
@@ -29,8 +30,8 @@ export function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boo
           <a href="#how-it-works">How it works</a>
         </nav>
         <div className="landing-actions">
-          <a className="landing-login" href={isAuthenticated ? "#/dashboard" : "#/login"}>{isAuthenticated ? "Open workspace" : "Sign in"}</a>
-          <a className="button button-primary button-small" href={isAuthenticated ? "#/dashboard" : "#/register"}>{isAuthenticated ? "My workspace" : "Create account"} <ArrowRight size={15} /></a>
+          <a className="landing-profile-link" href={startHref}>{hasProfile ? "Open planner" : "Get started"}</a>
+          <a className="button button-primary button-small" href={startHref}>{hasProfile ? "My workspace" : "Start planning"} <ArrowRight size={15} /></a>
         </div>
       </header>
 
@@ -44,7 +45,7 @@ export function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boo
               A focused career readiness workspace for engineering students. Explore roles, understand the skills behind them, and prepare for campus placements with a plan that feels achievable.
             </p>
             <div className="hero-actions">
-              <a href={isAuthenticated ? "#/dashboard" : "#/register"} className="button button-primary">{isAuthenticated ? "Open your workspace" : "Create your free account"} <ArrowRight size={16} /></a>
+              <a href={startHref} className="button button-primary">{hasProfile ? "Open your workspace" : "Start my placement plan"} <ArrowRight size={16} /></a>
               <a href="#roles" className="button button-quiet">Explore career paths <ArrowUpRight size={16} /></a>
             </div>
             <a className="landing-preview-link" href="#/preview">Take a look around first</a>
@@ -92,7 +93,7 @@ export function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boo
         <section className="roles-section" id="roles">
           <div className="roles-heading">
             <div><div className="intro-label"><span /> START WITH A DIRECTION</div><h2>Explore paths that<br /><span>fit your ambition.</span></h2></div>
-            <a className="text-link" href={isAuthenticated ? "#/pathways" : "#/register"}>{isAuthenticated ? "Open all pathways" : "Build my plan"} <ArrowRight size={16} /></a>
+            <a className="text-link" href={hasProfile ? "#/pathways" : "#/onboarding"}>{hasProfile ? "Open all pathways" : "Build my plan"} <ArrowRight size={16} /></a>
           </div>
           <div className="role-card-grid">
             {careerRoles.map((role, index) => (
@@ -111,7 +112,7 @@ export function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boo
         <section className="landing-cta">
           <div className="cta-glow" />
           <div><div className="intro-label"><span /> YOUR JOURNEY, YOUR PACE</div><h2>Ready to make your<br /><span>next move?</span></h2><p>Start by exploring your PlacementPilot workspace.</p></div>
-          <a className="button button-primary" href={isAuthenticated ? "#/dashboard" : "#/register"}>{isAuthenticated ? "Open your workspace" : "Create your account"} <ArrowRight size={16} /></a>
+          <a className="button button-primary" href={startHref}>{hasProfile ? "Open your workspace" : "Start planning"} <ArrowRight size={16} /></a>
         </section>
       </main>
 

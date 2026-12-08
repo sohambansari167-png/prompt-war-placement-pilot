@@ -2,7 +2,7 @@ import { ArrowRight, Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { careerRoles } from "../data/roles";
 import type { StudentProfileInput } from "../types";
-import { getAuthErrorMessage } from "../services/auth";
+import { getUserFacingErrorMessage } from "../utils/errors";
 
 interface PathwaysPageProps {
   selectedRoleIds: string[];
@@ -36,7 +36,7 @@ export function PathwaysPage({ selectedRoleIds, onUpdateProfile }: PathwaysPageP
       await onUpdateProfile({ targetRoleIds: nextRoleIds });
       setNotice("Your target pathways have been saved.");
     } catch (saveError) {
-      setError(getAuthErrorMessage(saveError));
+      setError(getUserFacingErrorMessage(saveError));
     } finally {
       setSavingRole(null);
     }

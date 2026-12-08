@@ -1,30 +1,12 @@
 import {
   engineeringBranches,
-  type EngineeringBranch,
   type SkillRating,
   type SkillRatingMap,
   type StudentProfile,
   type StudentProfileInput,
 } from "../types";
-import { getSupabaseClient } from "./supabase";
 
-interface StudentRow {
-  id: string;
-  email: string;
-  full_name: string;
-  college_name: string;
-  branch: EngineeringBranch;
-  graduation_year: number;
-  cgpa: number | null;
-  target_role_ids: string[];
-  preferred_locations: string[];
-  weekly_study_hours: number;
-  resume_url: string;
-  linkedin_url: string;
-  github_url: string;
-  skill_ratings: SkillRatingMap;
-  profile_complete: boolean;
-}
+const profileStorageKey = "placementpilot-student-profile";
 
 function isSkillRating(value: unknown): value is SkillRating {
   return value === "beginner" || value === "developing" || value === "proficient" || value === "strong";
@@ -37,112 +19,70 @@ function isSkillRatingMap(value: unknown): value is SkillRatingMap {
     && Object.values(value).every(isSkillRating);
 }
 
-function isStudentRow(value: unknown): value is StudentRow {
+function isStudentProfile(value: unknown): value is StudentProfile {
   if (!value || typeof value !== "object") return false;
-  const row = value as Record<string, unknown>;
+  const profile = value as Record<string, unknown>;
 
-  return typeof row.id === "string"
-    && typeof row.email === "string"
-    && typeof row.full_name === "string"
-    && typeof row.college_name === "string"
-    && engineeringBranches.some((branch) => branch === row.branch)
-    && typeof row.graduation_year === "number"
-    && (row.cgpa === null || typeof row.cgpa === "number")
-    && Array.isArray(row.target_role_ids)
-    && row.target_role_ids.every((roleId) => typeof roleId === "string")
-    && Array.isArray(row.preferred_locations)
-    && row.preferred_locations.every((location) => typeof location === "string")
-    && typeof row.weekly_study_hours === "number"
-    && typeof row.resume_url === "string"
-    && typeof row.linkedin_url === "string"
-    && typeof row.github_url === "string"
-    && isSkillRatingMap(row.skill_ratings)
-    && typeof row.profile_complete === "boolean";
+  return typeof profile.fullName === "string"
+    && typeof profile.collegeName === "string"
+    && engineeringBranches.some((branch) => branch === profile.branch)
+    && typeof profile.graduationYear === "number"
+    && (profile.cgpa === null || typeof profile.cgpa === "number")
+    && Array.isArray(profile.targetRoleIds)
+    && profile.targetRoleIds.every((roleId) => typeof roleId === "string")
+    && Array.isArray(profile.preferredLocations)
+    && profile.preferredLocations.every((location) => typeof location === "string")
+    && typeof profile.weeklyStudyHours === "number"
+    && typeof profile.resumeUrl === "string"
+    && typeof profile.linkedInUrl === "string"
+    && typeof profile.githubUrl === "string"
+    && isSkillRatingMap(profile.skillRatings)
+    && typeof profile.profileComplete === "boolean";
 }
 
-function toStudentProfile(row: StudentRow): StudentProfile {
-  return {
-    uid: row.id,
-    email: row.email,
-    fullName: row.full_name,
-    collegeName: row.college_name,
-    branch: row.branch,
-    graduationYear: row.graduation_year,
-    cgpa: row.cgpa,
-    targetRoleIds: row.target_role_ids,
-    preferredLocations: row.preferred_locations,
-    weeklyStudyHours: row.weekly_study_hours,
-    resumeUrl: row.resume_url,
-    linkedInUrl: row.linkedin_url,
-    githubUrl: row.github_url,
-    skillRatings: row.skill_ratings,
-    profileComplete: row.profile_complete,
-  };
-}
-
-function toStudentRow(
-  uid: string,
-  email: string,
-  input: StudentProfileInput,
-  skillRatings: SkillRatingMap,
-): Omit<StudentRow, "id"> & { id: string } {
-  return {
-    id: uid,
-    email,
-    full_name: input.fullName,
-    college_name: input.collegeName,
-    branch: input.branch,
-    graduation_year: input.graduationYear,
-    cgpa: input.cgpa,
-    target_role_ids: input.targetRoleIds,
-    preferred_locations: input.preferredLocations,
-    weekly_study_hours: input.weeklyStudyHours,
-    resume_url: input.resumeUrl,
-    linkedin_url: input.linkedInUrl,
-    github_url: input.githubUrl,
-    skill_ratings: skillRatings,
-    profile_complete: true,
-  };
-}
-
-export async function getStudentProfile(uid: string): Promise<StudentProfile | null> {
-  const supabase = await getSupabaseClient();
-  const { data, error } = await supabase
-    .from("students")
-    .select("*")
-    .eq("id", uid)
-    .maybeSingle();
-  if (error) throw error;
-  if (data === null) return null;
-  if (!isStudentRow(data)) {
-    throw new Error("Your saved student profile has an unexpected format. Contact support before editing it.");
+export function getStudentProfile(): StudentProfile | null {
+  let serialized: string | null;
+  try {
+    serialized = window.localStorage.getItem(profileStorageKey);
+  } catch {
+    throw new Error("Your browser blocked local storage. Enable site storage to use your saved profile.");
   }
-  return toStudentProfile(data);
+  if (!serialized) return null;
+
+  let storedProfile: unknown;
+  try {
+    storedProfile = JSON.parse(serialized);
+  } catch {
+    throw new Error("Your locally saved profile could not be read. Clear this site's stored data and set it up again.");
+  }
+  if (!isStudentProfile(storedProfile)) {
+    throw new Error("Your locally saved profile has an unexpected format. Clear this site's stored data and set it up again.");
+  }
+  return storedProfile;
 }
 
-export async function saveStudentProfile(
-  uid: string,
-  email: string,
-  input: StudentProfileInput,
-  skillRatings: SkillRatingMap,
-): Promise<StudentProfile> {
-  const row = toStudentRow(uid, email, input, skillRatings);
-  const supabase = await getSupabaseClient();
-  const { error } = await supabase
-    .from("students")
-    .upsert(row, { onConflict: "id" });
-  if (error) throw error;
-  return toStudentProfile(row);
+function storeStudentProfile(profile: StudentProfile): void {
+  try {
+    window.localStorage.setItem(profileStorageKey, JSON.stringify(profile));
+  } catch {
+    throw new Error("Your browser could not save this profile. Check available storage and try again.");
+  }
 }
 
-export async function saveStudentSkillRatings(
-  uid: string,
-  skillRatings: SkillRatingMap,
-): Promise<void> {
-  const supabase = await getSupabaseClient();
-  const { error } = await supabase
-    .from("students")
-    .update({ skill_ratings: skillRatings })
-    .eq("id", uid);
-  if (error) throw error;
+export function saveStudentProfile(input: StudentProfileInput, skillRatings: SkillRatingMap): StudentProfile {
+  const profile: StudentProfile = {
+    ...input,
+    skillRatings,
+    profileComplete: true,
+  };
+  storeStudentProfile(profile);
+  return profile;
+}
+
+export function saveStudentSkillRatings(skillRatings: SkillRatingMap): StudentProfile {
+  const profile = getStudentProfile();
+  if (!profile) throw new Error("Complete your student profile before saving skill ratings.");
+  const updatedProfile = { ...profile, skillRatings };
+  storeStudentProfile(updatedProfile);
+  return updatedProfile;
 }

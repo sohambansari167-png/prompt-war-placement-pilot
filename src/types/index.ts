@@ -66,8 +66,6 @@ export interface StudentProfileInput {
 }
 
 export interface StudentProfile extends StudentProfileInput {
-  uid: string;
-  email: string;
   skillRatings: SkillRatingMap;
   profileComplete: boolean;
 }

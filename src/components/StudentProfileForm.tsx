@@ -2,11 +2,10 @@ import { ArrowRight, BookOpenCheck, GraduationCap, MapPin, UserRound } from "luc
 import { useEffect, useState, type FormEvent } from "react";
 import { careerRoles } from "../data/roles";
 import { engineeringBranches, type EngineeringBranch, type StudentProfile, type StudentProfileInput } from "../types";
-import { getAuthErrorMessage } from "../services/auth";
+import { getUserFacingErrorMessage } from "../utils/errors";
 
 interface StudentProfileFormProps {
   initialProfile: StudentProfile | null;
-  initialName?: string;
   onSave: (profile: StudentProfileInput) => Promise<void>;
   submitLabel: string;
 }
@@ -27,9 +26,9 @@ interface FormValues {
 
 const currentYear = new Date().getFullYear();
 
-function getInitialValues(profile: StudentProfile | null, initialName: string): FormValues {
+function getInitialValues(profile: StudentProfile | null): FormValues {
   return {
-    fullName: profile?.fullName ?? initialName,
+    fullName: profile?.fullName ?? "",
     collegeName: profile?.collegeName ?? "",
     branch: profile?.branch ?? engineeringBranches[0],
     graduationYear: String(profile?.graduationYear ?? currentYear + 1),
@@ -43,14 +42,14 @@ function getInitialValues(profile: StudentProfile | null, initialName: string): 
   };
 }
 
-export function StudentProfileForm({ initialProfile, initialName = "", onSave, submitLabel }: StudentProfileFormProps) {
-  const [values, setValues] = useState<FormValues>(() => getInitialValues(initialProfile, initialName));
+export function StudentProfileForm({ initialProfile, onSave, submitLabel }: StudentProfileFormProps) {
+  const [values, setValues] = useState<FormValues>(() => getInitialValues(initialProfile));
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    setValues(getInitialValues(initialProfile, initialName));
-  }, [initialProfile, initialName]);
+    setValues(getInitialValues(initialProfile));
+  }, [initialProfile]);
 
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -106,7 +105,7 @@ export function StudentProfileForm({ initialProfile, initialName = "", onSave, s
         githubUrl: values.githubUrl.trim(),
       });
     } catch (saveError) {
-      setError(getAuthErrorMessage(saveError));
+      setError(getUserFacingErrorMessage(saveError));
     } finally {
       setIsSaving(false);
     }
@@ -140,7 +139,7 @@ export function StudentProfileForm({ initialProfile, initialName = "", onSave, s
       </section>
 
       <section className="profile-form-section">
-        <div className="profile-form-section-heading"><div className="profile-section-icon"><BookOpenCheck size={17} /></div><div><h2>Career links</h2><p>Add links you want to keep with your placement profile. These are private to your account.</p></div></div>
+        <div className="profile-form-section-heading"><div className="profile-section-icon"><BookOpenCheck size={17} /></div><div><h2>Career links</h2><p>Add optional links to keep with your browser profile.</p></div></div>
         <div className="form-grid">
           <label className="form-field"><span>Resume URL <em>optional</em></span><input type="url" value={values.resumeUrl} onChange={(event) => update("resumeUrl", event.target.value)} placeholder="https://" /></label>
           <label className="form-field"><span>LinkedIn profile <em>optional</em></span><input type="url" value={values.linkedInUrl} onChange={(event) => update("linkedInUrl", event.target.value)} placeholder="https://linkedin.com/in/…" /></label>
@@ -149,7 +148,7 @@ export function StudentProfileForm({ initialProfile, initialName = "", onSave, s
       </section>
 
       {error && <div className="form-alert form-alert-error" role="alert">{error}</div>}
-      <div className="profile-form-footer"><span>Your information is saved to your private student profile.</span><button className="button button-primary" type="submit" disabled={isSaving}>{isSaving ? "Saving…" : submitLabel}<ArrowRight size={15} /></button></div>
+      <div className="profile-form-footer"><span>Your information is saved only in this browser.</span><button className="button button-primary" type="submit" disabled={isSaving}>{isSaving ? "Saving…" : submitLabel}<ArrowRight size={15} /></button></div>
     </form>
   );
 }

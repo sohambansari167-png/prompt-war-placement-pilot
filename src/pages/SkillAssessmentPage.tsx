@@ -2,7 +2,7 @@ import { ArrowRight, Check, ClipboardCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { careerRoles } from "../data/roles";
 import type { SkillRating, SkillRatingMap } from "../types";
-import { getAuthErrorMessage } from "../services/auth";
+import { getUserFacingErrorMessage } from "../utils/errors";
 import { getRoleSkillGaps, getRoleSkillMatch } from "../utils/skillGap";
 
 const ratingOptions: { value: SkillRating; label: string; description: string }[] = [
@@ -62,7 +62,7 @@ export function SkillAssessmentPage({ targetRoleIds, ratings, onSave }: SkillAss
       await onSave(draftRatings);
       setNotice("Your self-assessment has been saved to your profile.");
     } catch (saveError) {
-      setError(getAuthErrorMessage(saveError));
+      setError(getUserFacingErrorMessage(saveError));
     } finally {
       setIsSaving(false);
     }

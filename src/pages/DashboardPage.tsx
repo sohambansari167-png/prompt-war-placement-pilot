@@ -135,7 +135,7 @@ export function DashboardPage({ profile }: DashboardPageProps) {
         <a className="role-strip-link" href="#/pathways" aria-label="Manage career pathways"><ArrowRight size={17} /></a>
       </section>
 
-      <footer className="dashboard-footer"><span>PlacementPilot <i>·</i> CAMPUS</span><span>Private student profile · Supabase-backed</span><span>Plan from your own data</span></footer>
+      <footer className="dashboard-footer"><span>PlacementPilot <i>·</i> CAMPUS</span><span>Profile stored in this browser</span><span>Plan from your own data</span></footer>
     </div>
   );
 }

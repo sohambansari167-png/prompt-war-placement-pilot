@@ -10,7 +10,6 @@ interface AppShellProps {
   primaryRole?: string;
   targetRoleCount?: number;
   isPreview?: boolean;
-  onSignOut?: () => Promise<void>;
 }
 
 export function AppShell({
@@ -20,7 +19,6 @@ export function AppShell({
   primaryRole,
   targetRoleCount,
   isPreview = false,
-  onSignOut,
 }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -35,7 +33,7 @@ export function AppShell({
         isPreview={isPreview}
       />
       <div className="app-main">
-        <Topbar currentRoute={currentRoute} onMenuClick={() => setSidebarOpen(true)} userLabel={userLabel} isPreview={isPreview} onSignOut={onSignOut} />
+        <Topbar currentRoute={currentRoute} onMenuClick={() => setSidebarOpen(true)} userLabel={userLabel} isPreview={isPreview} />
         <main className="page-content">{children}</main>
       </div>
     </div>
