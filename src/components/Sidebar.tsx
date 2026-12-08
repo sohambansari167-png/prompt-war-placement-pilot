@@ -29,9 +29,12 @@ interface SidebarProps {
   currentRoute: string;
   isOpen: boolean;
   onClose: () => void;
+  primaryRole?: string;
+  targetRoleCount?: number;
+  isPreview?: boolean;
 }
 
-export function Sidebar({ currentRoute, isOpen, onClose }: SidebarProps) {
+export function Sidebar({ currentRoute, isOpen, onClose, primaryRole, targetRoleCount = 0, isPreview = false }: SidebarProps) {
   return (
     <>
       {isOpen && <button className="sidebar-backdrop" onClick={onClose} aria-label="Close navigation" />}
@@ -57,7 +60,6 @@ export function Sidebar({ currentRoute, isOpen, onClose }: SidebarProps) {
               >
                 <Icon size={18} strokeWidth={1.8} />
                 <span>{item.label}</span>
-                {item.id === "assessment" && <span className="nav-soon">SOON</span>}
               </a>
             );
           })}
@@ -66,16 +68,16 @@ export function Sidebar({ currentRoute, isOpen, onClose }: SidebarProps) {
           <div className="career-card">
             <div className="career-card-icon"><BriefcaseBusiness size={17} /></div>
             <p className="career-card-title">Your next role</p>
-            <p className="career-card-role">Frontend Developer</p>
-            <div className="career-card-progress"><span /></div>
-            <div className="career-card-meta"><span>Pathway progress</span><strong>64%</strong></div>
+            <p className="career-card-role">{primaryRole ?? "Choose a pathway"}</p>
+            {isPreview && <div className="career-card-progress"><span /></div>}
+            <div className="career-card-meta"><span>{isPreview ? "Sample progress" : "Target pathways"}</span><strong>{isPreview ? "64%" : targetRoleCount}</strong></div>
             <a href="#/pathways" className="career-card-link">View pathway <ArrowUpRight size={14} /></a>
           </div>
           <a className={`nav-link profile-link ${currentRoute === "profile" ? "nav-link-active" : ""}`} href="#/profile" onClick={onClose}>
             <UserRound size={18} />
             <span>My profile</span>
           </a>
-          <div className="sidebar-version"><BarChart3 size={14} /> CAMPUS EDITION <span>DEMO</span></div>
+          <div className="sidebar-version"><BarChart3 size={14} /> CAMPUS EDITION <span>{isPreview ? "PREVIEW" : "STUDENT"}</span></div>
         </div>
       </aside>
     </>

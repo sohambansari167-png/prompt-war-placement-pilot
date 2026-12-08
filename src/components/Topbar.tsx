@@ -1,20 +1,37 @@
-import { Bell, ChevronDown, Menu } from "lucide-react";
+import { Bell, LogOut, Menu } from "lucide-react";
 import { useState } from "react";
 import { navigationItems } from "../utils/navigation";
+import { getAuthErrorMessage } from "../services/auth";
 
 interface TopbarProps {
   currentRoute: string;
   onMenuClick: () => void;
+  userLabel?: string;
+  isPreview?: boolean;
+  onSignOut?: () => Promise<void>;
 }
 
-export function Topbar({ currentRoute, onMenuClick }: TopbarProps) {
+export function Topbar({ currentRoute, onMenuClick, userLabel = "Student", isPreview = false, onSignOut }: TopbarProps) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const now = new Date();
   const seasonStartYear = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
   const campusSeason = `${seasonStartYear}–${String(seasonStartYear + 1).slice(-2)}`;
   const pageLabel = currentRoute === "profile"
     ? "My profile"
     : navigationItems.find((item) => item.id === currentRoute)?.label ?? "Overview";
+  const initials = userLabel.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+
+  async function handleSignOut() {
+    if (!onSignOut) return;
+    setSignOutError(null);
+    try {
+      await onSignOut();
+      window.location.hash = "#/";
+    } catch (error) {
+      setSignOutError(getAuthErrorMessage(error));
+    }
+  }
 
   return (
     <header className="topbar">
@@ -35,12 +52,13 @@ export function Topbar({ currentRoute, onMenuClick }: TopbarProps) {
             </div>
           )}
         </div>
-        <button className="topbar-user" aria-label="Open profile" onClick={() => { window.location.hash = "#/profile"; }}>
-          <span className="avatar">AS</span>
-          <span className="topbar-user-name">Aarav Shah</span>
-          <ChevronDown size={15} />
-        </button>
+        <a className="topbar-user" aria-label={isPreview ? "Create a student account" : "Open profile"} href={isPreview ? "#/register" : "#/profile"}>
+          <span className="avatar">{initials || "S"}</span>
+          <span className="topbar-user-name">{isPreview ? "Preview mode" : userLabel}</span>
+        </a>
+        {onSignOut && <button className="icon-button signout-button" aria-label="Sign out" title="Sign out" onClick={() => void handleSignOut()}><LogOut size={17} /></button>}
       </div>
+      {signOutError && <p className="topbar-error" role="alert">{signOutError}</p>}
     </header>
   );
 }

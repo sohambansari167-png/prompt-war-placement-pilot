@@ -36,3 +36,38 @@ export interface DemoMetric {
   trend: "up" | "steady";
   icon: MetricIcon;
 }
+
+export const engineeringBranches = [
+  "Computer Science",
+  "Information Technology",
+  "Electronics & ENTC",
+  "Electrical Engineering",
+  "Mechanical Engineering",
+  "Civil Engineering",
+  "Other",
+] as const;
+
+export type EngineeringBranch = (typeof engineeringBranches)[number];
+export type SkillRating = "beginner" | "developing" | "proficient" | "strong";
+export type SkillRatingMap = Record<string, SkillRating>;
+
+export interface StudentProfileInput {
+  fullName: string;
+  collegeName: string;
+  branch: EngineeringBranch;
+  graduationYear: number;
+  cgpa: number | null;
+  targetRoleIds: string[];
+  preferredLocations: string[];
+  weeklyStudyHours: number;
+  resumeUrl: string;
+  linkedInUrl: string;
+  githubUrl: string;
+}
+
+export interface StudentProfile extends StudentProfileInput {
+  uid: string;
+  email: string;
+  skillRatings: SkillRatingMap;
+  profileComplete: boolean;
+}
